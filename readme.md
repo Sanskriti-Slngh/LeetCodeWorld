@@ -4,6 +4,27 @@ LeetCode Worlds turns algorithm practice into an interactive 3D experience. A le
 
 Built for the Ramp Hackathon with FastAPI, Next.js, React Three Fiber, and OpenAI-powered visual plan generation.
 
+## See it in action
+
+<table>
+    <tr>
+        <td><img src="docs/screenshots/world-roster.png" alt="3D world roster with algorithm portals" /></td>
+        <td><img src="docs/screenshots/problem-world.png" alt="Rotting Oranges problem world with Python editor" /></td>
+    </tr>
+    <tr>
+        <td align="center"><b>Choose an algorithm world</b></td>
+        <td align="center"><b>Explore the problem in 3D</b></td>
+    </tr>
+    <tr>
+        <td><img src="docs/screenshots/animation-running.png" alt="Algorithm animation running beside the Python solution" /></td>
+        <td><img src="docs/screenshots/animation-success.png" alt="Successful algorithm animation with confetti" /></td>
+    </tr>
+    <tr>
+        <td align="center"><b>Watch the algorithm execute</b></td>
+        <td align="center"><b>See the result come to life</b></td>
+    </tr>
+</table>
+
 ## Quick start
 
 Install [Python 3](https://www.python.org/downloads/) and [Node.js](https://nodejs.org/), download this repository, then run one command from its folder:
