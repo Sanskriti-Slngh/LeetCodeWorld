@@ -50,8 +50,7 @@ function SwapArc({
   count: number;
   color: string;
 }) {
-  if (indices.length < 2) return null;
-  const [a, b] = indices;
+  const [a = 0, b = 0] = indices;
   const x1 = indexX(a, count);
   const x2 = indexX(b, count);
   const mid = (x1 + x2) / 2;
@@ -66,6 +65,8 @@ function SwapArc({
     }
     return new THREE.CatmullRomCurve3(points);
   }, [x1, x2, width]);
+
+  if (indices.length < 2) return null;
 
   return (
     <mesh position={[0, 0, 0]}>

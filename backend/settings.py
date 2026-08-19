@@ -16,11 +16,6 @@ class Settings:
 
     def __init__(self) -> None:
         api_key = os.getenv("OPENAI_API_KEY", "").strip()
-        if not api_key:
-            raise RuntimeError(
-                "OPENAI_API_KEY is missing. Add it to the repository's .env file."
-            )
-
         self.openai_api_key: str = api_key
         self.openai_model: str = os.getenv("OPENAI_MODEL", "gpt-5.6-sol")
         self.frontend_origin: str = os.getenv(
@@ -34,6 +29,14 @@ class Settings:
             os.getenv("KNOWLEDGE_ROOT", str(_ROOT / "knowledge"))
         ).resolve()
         self.root: Path = _ROOT
+
+    def require_openai_key(self) -> str:
+        if not self.openai_api_key:
+            raise RuntimeError(
+                "OPENAI_API_KEY is required only to build or regenerate visual plans. "
+                "Add it to the repository's .env file."
+            )
+        return self.openai_api_key
 
 
 @lru_cache(maxsize=1)

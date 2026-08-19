@@ -43,7 +43,7 @@ export function compileTreeTimeline(
       ? execution.initialState.rootId
       : null);
   let activeNodeId: string | null = null;
-  let finalized: string[] = [];
+  const finalized: string[] = [];
   let swapHighlight: { nodeId: string } | null = null;
   const steps: AnimationStep[] = [];
   const theme = getTheme(visualPlan);

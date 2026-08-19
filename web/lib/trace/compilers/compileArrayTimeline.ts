@@ -34,7 +34,7 @@ export function compileArrayTimeline(
   let values = cloneValues(initial);
   const pointers: Record<string, number> = {};
   let windowRange: { left: number; right: number } | null = null;
-  let finalized: number[] = [];
+  const finalized: number[] = [];
   const steps: AnimationStep[] = [];
   const theme = getTheme(visualPlan);
 

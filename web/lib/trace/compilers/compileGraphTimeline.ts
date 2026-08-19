@@ -55,7 +55,7 @@ export function compileGraphTimeline(
   let edges = parseEdges(initEvent?.edges ?? execution.initialState.edges);
   let activeNodeId: string | null = null;
   let activeEdgeId: string | null = null;
-  let finalized: string[] = [];
+  const finalized: string[] = [];
   let indegrees: Record<string, number> = {};
   if (initEvent?.indegrees && typeof initEvent.indegrees === "object") {
     indegrees = { ...(initEvent.indegrees as Record<string, number>) };

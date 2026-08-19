@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Fredoka } from "next/font/google";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import type { IntroPhase } from "./IntroCanvas";
@@ -11,8 +10,6 @@ const IntroCanvas = dynamic(
   () => import("./IntroCanvas").then((mod) => mod.IntroCanvas),
   { ssr: false },
 );
-
-const fredoka = Fredoka({ subsets: ["latin"], weight: ["600", "700"] });
 
 export function IntroScene() {
   const router = useRouter();
@@ -45,7 +42,7 @@ export function IntroScene() {
   }, [schedule]);
 
   return (
-    <div className={`intro-derp ${fredoka.className}`}>
+    <div className="intro-derp">
       <div className={`intro-derp__canvas ${phase !== "loading" ? "intro-derp__canvas--visible" : ""}`}>
         <IntroCanvas
           phase={phase}

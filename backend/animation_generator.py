@@ -10,7 +10,7 @@ def generate_visual_plan(messages: list[dict]) -> GeneratedVisualPlan:
     """Legacy visual-only generation. Prefer generate_problem_bundle."""
 
     settings = get_settings()
-    client = OpenAI(api_key=settings.openai_api_key)
+    client = OpenAI(api_key=settings.require_openai_key())
 
     response = client.responses.parse(
         model=settings.openai_model,

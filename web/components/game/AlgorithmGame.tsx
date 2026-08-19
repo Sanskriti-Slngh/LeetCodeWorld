@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Fredoka } from "next/font/google";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimationEngine } from "@/lib/animation-engine/AnimationEngine";
 import { useAnimationPackage } from "@/lib/api/useAnimationPackage";
@@ -28,7 +27,6 @@ import type {
   GraphNodeState,
 } from "@/components/scenes/graph/types";
 
-const fredoka = Fredoka({ subsets: ["latin"], weight: ["600", "700"] });
 const animationEngine = new AnimationEngine();
 
 type AlgorithmGameProps = {
@@ -609,7 +607,7 @@ export function AlgorithmGame({ problemId }: AlgorithmGameProps) {
 
   if (loading) {
     return (
-      <div className={`farm-layout ${fredoka.className}`}>
+      <div className="farm-layout">
         <div className="flex h-full items-center justify-center bg-[#7ecbff] text-slate-800">
           Loading animation package…
         </div>
@@ -619,7 +617,7 @@ export function AlgorithmGame({ problemId }: AlgorithmGameProps) {
 
   if (error || !problem || !visualPlan) {
     return (
-      <div className={`farm-layout ${fredoka.className}`}>
+      <div className="farm-layout">
         <div className="flex h-full flex-col items-center justify-center gap-4 bg-[#7ecbff] p-8 text-center text-slate-800">
           <p className="text-lg font-semibold">Could not load this world</p>
           <p className="max-w-md text-sm opacity-80">{error ?? "Missing package"}</p>
@@ -632,7 +630,7 @@ export function AlgorithmGame({ problemId }: AlgorithmGameProps) {
   }
 
   return (
-    <div className={`farm-layout ${fredoka.className}`}>
+    <div className="farm-layout">
       <div className="farm-layout__world">
         <SceneRenderer
           visualPlan={visualPlan}

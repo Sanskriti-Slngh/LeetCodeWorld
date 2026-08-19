@@ -1,74 +1,151 @@
-# Ramp Hackathon — Backend
+# LeetCode Worlds
 
-FastAPI service that runs instrumented solutions and generates animation plans.
+LeetCode Worlds turns algorithm practice into an interactive 3D experience. A learner writes Python, runs it against public and hidden tests, and, when the solution is correct, watches the canonical algorithm unfold as a visual scene.
+
+Built for the Ramp Hackathon with FastAPI, Next.js, React Three Fiber, and OpenAI-powered visual plan generation.
+
+## Quick start
+
+Install [Python 3](https://www.python.org/downloads/) and [Node.js](https://nodejs.org/), download this repository, then run one command from its folder:
+
+```bash
+bash start.sh
+```
+
+The launcher creates the Python environment, installs backend and frontend dependencies, starts both servers, and opens the game at [http://127.0.0.1:3000](http://127.0.0.1:3000). Press `Ctrl-C` in the terminal to stop everything. No OpenAI key is needed to play the published games.
+
+## What it does
+
+- Provides a catalog of algorithm problems with starter code and examples.
+- Executes and judges user-submitted Python in an isolated subprocess.
+- Reveals the animation only after the submission passes.
+- Converts traced canonical solutions into reusable visual plans for arrays, grids, graphs, trees, and linked lists.
+- Renders algorithm state, camera cues, entities, and effects in a browser-based 3D world.
+- Supports adding new problems by directory, without editing a central registry.
+
+## Architecture
 
 ```text
-FastAPI:  localhost:8000
-Next.js:  localhost:3000
+Browser (Next.js + React Three Fiber)
+              |
+              v
+FastAPI API  -->  Judge user code  -->  Return pass/fail
+              |
+              +--> Trace canonical solution
+              +--> Generate and validate visual plan (OpenAI, build-time)
+              +--> Publish problem package
 ```
 
-## Structure
+The runtime path is deterministic after a problem has been published. OpenAI is used for the build/generation workflow, not for every animation frame.
 
-- `backend/` — FastAPI app (trace runner, OpenAI generation, validation)
-- `src/problems/` — problem packages (`problem.md`, `config.json`, `solution.py`, `animation.json`)
-- `src/runner.py` — CLI / subprocess entry for solution traces
-- `knowledge/` — animation skill + contracts for generation
-- `web/` — generic Next.js world renderer (`AlgorithmGame`, `WorldRenderer`)
+## Repository layout
 
-## Responsibility split
+| Directory | Purpose |
+| --- | --- |
+| `backend/` | FastAPI routes, judging, tracing, validation, and publication services |
+| `src/problems/` | Problem packages: statement, configuration, solution, traces, and published assets |
+| `src/runner.py` | Python subprocess runner used by the backend |
+| `knowledge/` | Contracts and references used to build visual plans |
+| `web/` | Next.js application and React Three Fiber renderer |
+| `visual-capabilities.json` | Effects and visual primitives allowed in generated plans |
 
-| Source | Provides |
-|--------|----------|
-| Problem files | Title, description, examples, starter skeleton |
-| Judge (user code) | Pass/fail + verdict (wrong answer, syntax, runtime, TLE) |
-| Canonical `solution.py` | Animation events — only after acceptance |
-| GPT (once) | `animation.json` visual plan (theme, entities, effects) |
-| Next.js | World presets, entity meshes, effect library, UI chrome |
+## Requirements
 
-### Run flow
+- Python 3.11 or newer
+- Node.js 20 or newer and npm
+- An OpenAI API key only if you want to build or regenerate visual plans
 
-1. Page load → static initial world (no solution animation)
-2. User writes Python → Run
-3. Backend judges against public + hidden tests
-4. Fail → large X, no animation
-5. Pass → unlock canonical traced animation
+## Setup
 
-## Adding a problem
+The quick start command handles setup automatically. For manual setup or development:
 
-1. Create `src/problems/<id>/` with `problem.md`, `config.json` (include `entrypoint` + `starterCode`), `solution.py`
-2. Build + publish with one GPT call (no registry or cellMapping edits):
+From the repository root:
 
 ```bash
-python -m backend.build_once <id>
-# or: curl -X POST http://localhost:8000/api/problems/<id>/build
-```
-
-This analyzes the canonical trace, asks GPT for `semantic.json` + `animation.json`,
-validates against `visual-capabilities.json`, and writes `publication.json`.
-
-3. Open `/select` — published problems unlock automatically (directory discovery).
-
-## Dev
-
-```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.txt
 
-# copy .env.example → .env and set OPENAI_API_KEY
-uvicorn backend.app:app --reload --port 8000
+cp .env.example .env
+# Set OPENAI_API_KEY in .env
 
-# frontend
-cd web && npm install && npm run dev
+cd web
+npm install
+cd ..
 ```
 
-### Endpoints
+The backend reads `.env` from the repository root. Never commit `.env`; it is ignored by Git. The frontend uses `NEXT_PUBLIC_API_URL` when set and otherwise targets `http://localhost:8000`. An OpenAI key is not required for gameplay; it is checked only when generating a new visual plan.
 
-- `GET /health`
-- `GET /api/problems` — catalog (includes `hasVisualPlan` from publication status)
-- `GET /api/problems/{id}` — public problem detail (no hidden tests)
-- `GET /api/problems/{id}/package` — `{ problem, visualPlan, semanticSpec, initialState }`
-- `POST /api/problems/{id}/run` — body `{ code, exampleIndex }` → judge user Python; returns canonical `execution` only when accepted
-- `POST /api/problems/{id}/trace` — tooling: canonical instrumented trace
-- `POST /api/problems/{id}/build` — one-call: analyze → GPT semantic+visual → validate → publish
-- `POST /api/problems/{id}/generate-animation?save=true` — legacy visual-only regenerate
+## Run locally
+
+Start the API in one terminal:
+
+```bash
+source .venv/bin/activate
+uvicorn backend.app:app --reload --port 8000
+```
+
+Start the web app in a second terminal:
+
+```bash
+cd web
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The backend is available at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+## Verify before pushing
+
+Run these checks from the repository root:
+
+```bash
+python3 -m compileall -q backend src
+OPENAI_API_KEY=dummy .venv/bin/python -c 'from fastapi.testclient import TestClient; from backend.app import app; client = TestClient(app); assert client.get("/health").json() == {"status": "ok"}; assert client.get("/api/problems").status_code == 200; print("Backend smoke: PASS")'
+
+cd web
+npm run lint
+npm run build
+```
+
+The backend smoke check uses a dummy key and does not call OpenAI. Building or publishing a problem does require a real key.
+
+## API overview
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Service health check |
+| `GET` | `/api/problems` | List published problems |
+| `GET` | `/api/problems/{id}` | Get public problem details |
+| `GET` | `/api/problems/{id}/package` | Get the client animation package |
+| `POST` | `/api/problems/{id}/run` | Judge submitted Python |
+| `POST` | `/api/problems/{id}/trace` | Trace the canonical solution |
+| `POST` | `/api/problems/{id}/build` | Build, validate, and publish a problem |
+| `POST` | `/api/problems/{id}/generate-animation` | Regenerate a visual plan |
+
+## Add a problem
+
+Create `src/problems/<problem-id>/` with:
+
+```text
+problem.md       # statement, examples, and starter prompt
+config.json      # entrypoint, starterCode, tests, and runtime settings
+solution.py      # canonical solution used for the animation trace
+```
+
+Then build and publish it:
+
+```bash
+python -m backend.build_once <problem-id>
+```
+
+The builder analyzes the canonical trace, asks OpenAI for semantic and visual plans, validates them against the capabilities contract, and writes the published assets. The problem will then appear in `/select`.
+
+## Current problems
+
+The repository includes nine problem worlds, including Binary Search, Course Schedule, Invert Binary Tree, Number of Islands, Pacific Atlantic Water Flow, Reverse Linked List, Rotting Oranges, Shortest Path in Binary Matrix, and Two Sum II.
+
+## Notes
+
+- User code is judged in a subprocess with configured resource limits; this is intended for a local hackathon application, not an internet-facing sandbox.
+- Published `animation.json`, `semantic.json`, and `publication.json` files are checked into the repository so the visual runtime can work without regenerating plans.
+- The separate `web/README.md` contains only frontend-specific notes; this file is the canonical project guide.

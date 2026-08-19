@@ -198,7 +198,7 @@ class BinaryTreeCodec:
 
     def encode(self, root):
         if root is None:
-            return None
+            return []
         values = []
         queue = deque([root])
         while queue:
@@ -215,7 +215,7 @@ class BinaryTreeCodec:
 
     def normalize(self, value):
         if value is None:
-            return None
+            return []
         if isinstance(value, list):
             return list(value)
         return self.encode(value)

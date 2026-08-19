@@ -44,9 +44,9 @@ class BinaryTreeCodec:
             index += 1
         return root
 
-    def encode(self, root: Any) -> list[Any] | None:
+    def encode(self, root: Any) -> list[Any]:
         if root is None:
-            return None
+            return []
         values: list[Any] = []
         queue: deque[Any] = deque([root])
         while queue:
@@ -61,9 +61,9 @@ class BinaryTreeCodec:
             values.pop()
         return values
 
-    def normalize(self, value: Any) -> list[Any] | None:
+    def normalize(self, value: Any) -> list[Any]:
         if value is None:
-            return None
+            return []
         if isinstance(value, list):
             return list(value)
         return self.encode(value)

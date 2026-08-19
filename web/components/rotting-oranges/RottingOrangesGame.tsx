@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Fredoka } from "next/font/google";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimationEngine } from "@/lib/animation-engine/AnimationEngine";
 import { CodePanel } from "@/components/rotting-oranges/CodePanel";
@@ -21,7 +20,6 @@ const FarmScene = dynamic(
   { ssr: false, loading: () => <SceneLoader /> },
 );
 
-const fredoka = Fredoka({ subsets: ["latin"], weight: ["600", "700"] });
 const animationEngine = new AnimationEngine();
 
 function SceneLoader() {
@@ -152,7 +150,7 @@ export function RottingOrangesGame() {
   };
 
   return (
-    <div className={`farm-layout ${fredoka.className}`}>
+    <div className="farm-layout">
       <div className="farm-layout__world">
         <FarmScene
           grid={grid}

@@ -18,7 +18,7 @@ def generate_problem_bundle(
     problem_id: str,
 ) -> GeneratedProblemBundle:
     settings = get_settings()
-    client = OpenAI(api_key=settings.openai_api_key)
+    client = OpenAI(api_key=settings.require_openai_key())
 
     response = client.responses.parse(
         model=settings.openai_model,

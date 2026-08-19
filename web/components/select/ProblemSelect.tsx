@@ -1,6 +1,5 @@
 "use client";
 
-import { Fredoka } from "next/font/google";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
@@ -16,8 +15,6 @@ const SelectScene = dynamic(
   () => import("./SelectScene").then((mod) => mod.SelectScene),
   { ssr: false, loading: () => <HubLoader /> },
 );
-
-const fredoka = Fredoka({ subsets: ["latin"], weight: ["600", "700"] });
 
 function HubLoader() {
   return (
@@ -154,7 +151,7 @@ export function ProblemSelect() {
 
   if (loadError) {
     return (
-      <div className={`select-root ${fredoka.className}`}>
+      <div className="select-root">
         <div className="select-root select-root--loading">
           <p>Could not reach the backend</p>
           <p style={{ opacity: 0.7, fontSize: 14 }}>{loadError}</p>
@@ -171,7 +168,7 @@ export function ProblemSelect() {
   }
 
   return (
-    <div className={`select-root ${fredoka.className}`}>
+    <div className="select-root">
       <div className="select-vignette" aria-hidden />
 
       <SelectScene
